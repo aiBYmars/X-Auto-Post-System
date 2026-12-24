@@ -1,0 +1,14 @@
+services:
+  x-news-bot:
+    build: .
+    container_name: x-news-bot
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    volumes:
+      - ./data:/app/data
+      - ./browser-data:/app/browser-data
+
+    shm_size: '1gb'

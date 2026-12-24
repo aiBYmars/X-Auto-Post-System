@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+
+node_modules/
+browser-data/
+data/
+
+npm-debug.log
+*.log
+*.pem
+*.key
