@@ -275,3 +275,14 @@ Potential development directions include:
 **AI by MARS**
 
 GitHub: https://github.com/aiBYmars
+## Project Screenshots
+
+### 1. News Aggregation
+![RSS News Aggregation](assets/screenshots/01-news-aggregation.png)
+
+### 2. Gemini AI Processing
+![AI Story Selection and Content Generation](assets/screenshots/02-gemini-ai-processing.png)
+
+### 3. Automated Testing
+![Automated Test Results](assets/screenshots/03-automated-tests.png)
+
