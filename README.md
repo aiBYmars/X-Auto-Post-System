@@ -6,6 +6,12 @@ The system collects news from multiple international sources, filters previously
 
 The project demonstrates practical applications of AI integration, content automation, RSS processing, data filtering and software testing.
 
+## System Architecture
+
+The following diagram illustrates the complete news-processing pipeline and its components.
+
+![X News Bot System Architecture](assets/screenshots/x-news-bot-architecture.png)
+
 ## Project Overview
 
 The application follows an automated news intelligence pipeline:
