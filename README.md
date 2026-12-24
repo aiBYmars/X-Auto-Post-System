@@ -1,245 +1,277 @@
-# X News Bot
+# AI-Powered News Intelligence & X Content Generation System
 
-A simple automated news-to-X posting bot. It collects news from RSS feeds, uses Google Gemini AI to select the most newsworthy story and write a concise post, then publishes it to X using Playwright.
+An AI-powered news aggregation and content generation system built with Node.js, Google Gemini API, RSS feeds and Docker.
 
+The system collects news from multiple international sources, filters previously processed articles, uses Google Gemini to identify important developments, and generates concise, source-attributed posts suitable for X.
+
+The project demonstrates practical applications of AI integration, content automation, RSS processing, data filtering and software testing.
+
+## Project Overview
+
+The application follows an automated news intelligence pipeline:
+
+```text
+       56 CONFIGURED RSS SOURCES
+                  |
+                  v
+          NEWS COLLECTION
+                  |
+                  v
+        ARTICLE PROCESSING
+                  |
+                  v
+       DUPLICATE & OLD NEWS FILTER
+                  |
+                  v
+          GEMINI AI ANALYSIS
+                  |
+                  v
+        IMPORTANT STORY SELECTION
+                  |
+                  v
+          AI CONTENT GENERATION
+                  |
+                  v
+        CONTENT VALIDATION
+                  |
+                  v
+          X-READY POST DRAFT
+                  |
+                  v
+             DRY RUN
 ```
-RSS Feeds → Filter Duplicates → Gemini Selects Story → Gemini Writes Post → Validate → Playwright Publishes → Wait → Repeat
+
+## Key Features
+
+### 1. Multi-Source News Aggregation
+- Collects news using RSS feeds.
+- Includes 56 configured news sources.
+- Covers international affairs, technology, business, science and more.
+- Handles individual feed failures without stopping the entire collection process.
+
+### 2. AI-Powered News Selection
+- Integrates Google's Gemini API.
+- Evaluates candidate articles.
+- Prioritizes significant and newsworthy developments.
+- Can reject stories that do not meet the selection criteria.
+
+### 3. AI Content Generation
+- Generates concise, readable X-ready posts.
+- Includes source attribution.
+- Avoids unnecessary hashtags and generic AI wording.
+- Uses factual information from the selected news story.
+
+### 4. Content Validation
+- Enforces X's 280-character limit.
+- Checks generated content before accepting it.
+- Targets approximately 270–275 characters where appropriate.
+- Rejects empty, excessively short or unsuitable generated content.
+
+### 5. Duplicate Prevention
+- Maintains a local history of processed article URLs.
+- Filters previously recorded articles.
+- Helps prevent repeated coverage of the same story.
+
+### 6. Docker Support
+- Includes a Dockerfile and Docker Compose configuration.
+- Supports containerized deployment.
+- Separates application configuration from source code.
+
+### 7. Automated Testing
+Includes tests for:
+- Post validation.
+- Character-limit boundaries.
+- Duplicate URL handling.
+- Environment configuration.
+- Module imports.
+- RSS feed configuration.
+
+**Latest local test result: 26 passed, 0 failed.**
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Node.js | Application logic and execution |
+| JavaScript | Core development language |
+| Google Gemini API | AI-powered news selection and writing |
+| RSS Parser | News feed collection |
+| Playwright | Legacy browser-publishing prototype |
+| Docker | Containerization |
+| Git & GitHub | Version control and source management |
+
+## How It Works
+
+Each news-processing cycle follows these steps:
+
+1. Fetch articles from the configured RSS sources.
+2. Filter previously processed URLs and older articles.
+3. Send eligible articles to Gemini for story selection.
+4. Ask Gemini to generate an X-ready post.
+5. Validate the generated text and character count.
+6. Display the completed draft in dry-run mode.
+7. Maintain article-processing history.
+8. Wait for the next configured scan cycle.
+
+## Project Demonstration
+
+The project has been tested locally using Gemini API integration and real RSS feeds.
+
+Example results from a successful demonstration:
+
+| Operation | Result |
+|---|---:|
+| Configured RSS sources | 56 |
+| Articles collected | 557 |
+| New articles after filtering | 30 |
+| AI story selection | Successful |
+| AI post generation | Successful |
+| Generated post length | 275 characters |
+| Post validation | Passed |
+| Automated tests | 26 passed, 0 failed |
+
+RSS feed availability varies depending on the providers and network conditions.
+
+## Getting Started
+
+### Requirements
+
+- Node.js 18 or newer.
+- npm.
+- Google Gemini API key.
+- Internet connection.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/aiBYmars/X-Auto-Post-System.git
+cd X-Auto-Post-System
 ```
 
-## Requirements
-
-- **Node.js** 18+ (for local development)
-- **Docker Desktop** (for Docker deployment)
-- **Google Gemini API key** — get one free at [aistudio.google.com](https://aistudio.google.com/apikey)
-
-## Quick Start (Local Development)
-
-### 1. Install dependencies
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
-### 2. Set up environment
+### 3. Configure environment variables
 
-```bash
-cp .env.example .env
+Create your local environment file:
+
+**Windows PowerShell:**
+
+```powershell
+Copy-Item .env.example .env
 ```
 
-Edit `.env` and add your Gemini API key:
+Open `.env` and add your Gemini API key:
 
-```
+```env
 GEMINI_API_KEY=your_api_key_here
-```
-
-### 3. Run in dry-run mode
-
-```bash
-npm start
-```
-
-This will:
-- Fetch news from RSS feeds
-- Ask Gemini to pick the best story
-- Generate a post
-- **NOT** open X or publish anything
-
-Dry-run is the default mode. It's safe to run on your laptop.
-
-## Bot Modes
-
-### `dry-run` (default)
-
-```
+GEMINI_MODEL=
 BOT_MODE=dry-run
+POST_INTERVAL_MINUTES=30
 ```
 
-Runs the full pipeline but **never publishes**. No browser is opened. Perfect for testing.
+Obtain a Gemini API key from:
 
-### `manual`
+https://aistudio.google.com/apikey
 
-```
-BOT_MODE=manual
-```
+Never upload your actual `.env` file or API credentials to GitHub.
 
-Runs the pipeline, shows you the generated post, then asks for confirmation:
-
-```
-Publish this post? (y/n):
-```
-
-- `y` → publishes via Playwright
-- `n` → skips
-
-### `auto`
-
-```
-BOT_MODE=auto
-```
-
-Fully automatic. Generates posts and publishes without asking. **Use only on the RDP after first-time login.**
-
-## Configuration
-
-All settings are in `.env`:
-
-| Variable | Default | Description |
-|---|---|---|
-| `GEMINI_API_KEY` | *(required)* | Your Google Gemini API key |
-| `GEMINI_MODEL` | `gemini-3.6-flash` | Gemini model to use |
-| `BOT_MODE` | `dry-run` | `dry-run`, `manual`, or `auto` |
-| `POST_INTERVAL_MINUTES` | `30` | Minutes between news scan cycles |
-
-## 280-Character Limit
-
-This bot enforces a **hard 280-character limit** at two levels:
-
-1. **Application level**: validates post before sending to publisher
-2. **Publisher level**: `twitter.js` independently validates before posting
-
-If Gemini generates a post over 280 characters:
-- It's sent back to Gemini for shortening (up to 2 attempts)
-- If still too long, the post is **skipped entirely**
-- A post over 280 characters will **never** reach X
-
-## First-Time X Login
-
-> ⚠️ **IMPORTANT**: Log into X **only on the RDP**, never on your laptop.
-
-The bot uses a persistent browser profile. You only need to log in once:
-
-1. Copy the project to your Windows RDP
-2. Set `BOT_MODE=manual` or `BOT_MODE=auto` in `.env`
-3. Start the bot (locally or via Docker)
-4. Playwright opens Chromium and navigates to X
-5. If not logged in, the bot waits up to 5 minutes
-6. **Manually log into your X account** in the browser window
-7. The bot detects the login and continues
-8. The browser session is saved in `browser-data/`
-9. Future runs reuse this session — no login needed
-
-If X ever invalidates the session, simply log in again manually.
-
-## Docker Deployment
-
-### Build
-
-```bash
-docker compose build
-```
-
-### Start (background)
-
-```bash
-docker compose up -d
-```
-
-### View logs
-
-```bash
-docker compose logs -f
-```
-
-### Restart
-
-```bash
-docker compose restart
-```
-
-### Stop
-
-```bash
-docker compose down
-```
-
-### Important Docker Notes
-
-- `data/` and `browser-data/` are mounted as persistent volumes
-- Your `.env` file provides all configuration
-- The container auto-restarts unless explicitly stopped
-- No credentials are stored in the Docker image
-- `shm_size: 1gb` is set for Chromium stability
-
-## Deploying to RDP
-
-Step-by-step:
-
-1. Copy the entire project folder to the RDP
-2. Install Docker Desktop on the RDP (if not installed)
-3. Create `.env` from `.env.example` and add your Gemini API key
-4. Set `BOT_MODE=manual` for the first run
-5. Run `docker compose build`
-6. Run `docker compose up` (without `-d`, so you see output)
-7. Log into X when the browser opens
-8. After successful login, stop with Ctrl+C
-9. Set `BOT_MODE=auto` in `.env`
-10. Run `docker compose up -d`
-11. The bot now runs automatically in the background
-
-## Project Structure
-
-```
-x-news-bot/
-├── src/
-│   ├── index.js      # Entry point, scheduler, cycle logic
-│   ├── news.js       # RSS feed collection and filtering
-│   ├── gemini.js     # Gemini AI story selection and post writing
-│   ├── twitter.js    # Playwright publisher for X
-│   └── utils.js      # Logging, validation, file I/O
-├── tests/
-│   └── test.js       # Basic tests
-├── data/
-│   └── posted.json   # Published article URL history
-├── browser-data/     # Persistent Chromium profile (gitignored)
-├── .env.example      # Environment variable template
-├── .gitignore
-├── package.json
-├── Dockerfile
-├── docker-compose.yml
-└── README.md
-```
-
-## News Sources
-
-The bot uses these RSS feeds (configurable in `src/news.js`):
-
-- BBC News (general + technology)
-- TechCrunch
-- Ars Technica
-- The Verge
-- Wired
-- NPR News
-- Hacker News
-
-To add/remove feeds, edit the `RSS_FEEDS` array in `src/news.js`.
-
-## How It Works
-
-Each cycle:
-
-1. **Fetch** articles from all RSS feeds
-2. **Filter** out already-posted URLs, old articles, and duplicates
-3. **Send** candidates to Gemini → it picks the best story (or says nothing is worth posting)
-4. **Generate** a concise X post via Gemini (targeting 220–250 characters)
-5. **Validate** the post (length, content quality)
-6. **Publish** via Playwright (in manual/auto mode) or display only (dry-run)
-7. **Record** the article URL to prevent re-posting
-8. **Wait** for the configured interval, then repeat
-
-## Running Tests
+### 4. Run automated tests
 
 ```bash
 npm test
 ```
 
-Tests cover: post validation, character limits (0, 280, 281), meta-language detection, file I/O, module loading, and feed configuration.
+### 5. Run the news-processing demonstration
 
-## Stopping the Bot
+Ensure the environment is configured with:
 
-**Local**: Press `Ctrl+C` — the bot shuts down gracefully.
+```env
+BOT_MODE=dry-run
+```
 
-**Docker**: Run `docker compose down`
+Then execute:
 
-## License
+```bash
+npm start
+```
 
-MIT
+The application will collect news, process articles, use Gemini to select a story, generate a post and validate its contents.
+
+**Dry-run mode does not publish anything to X.**
+
+## Configuration
+
+| Variable | Description |
+|---|---|
+| `GEMINI_API_KEY` | Google Gemini API credential |
+| `GEMINI_MODEL` | Optional Gemini model selection |
+| `BOT_MODE` | Application execution mode; use `dry-run` for demonstrations |
+| `POST_INTERVAL_MINUTES` | Time between processing cycles |
+
+## Project Structure
+
+```text
+X-Auto-Post-System/
+|
+|-- src/
+|   |-- index.js       # Main application and processing workflow
+|   |-- news.js        # RSS collection and article filtering
+|   |-- gemini.js      # Gemini integration and content generation
+|   |-- twitter.js     # Legacy Playwright publishing prototype
+|   |-- utils.js       # Validation, logging and file operations
+|
+|-- tests/
+|   |-- test.js        # Application tests
+|
+|-- data/              # Local article-processing history (excluded)
+|-- browser-data/      # Local browser data (excluded)
+|
+|-- .env.example       # Environment configuration template
+|-- .gitignore
+|-- package.json
+|-- package-lock.json
+|-- Dockerfile
+|-- docker-compose.yml
+|-- README.md
+```
+
+## Security
+
+- API credentials are stored in a local `.env` file.
+- `.env` is excluded through `.gitignore`.
+- Browser authentication data is excluded.
+- Runtime data and local dependencies are not included in the repository.
+- Never commit private credentials, cookies, authentication tokens or browser profiles.
+
+## Important Publishing Notice
+
+This repository originated as an experimental news-to-X automation project and includes a legacy Playwright browser-publishing module.
+
+The recommended portfolio demonstration uses dry-run mode for news processing and draft generation.
+
+Do not use browser scripting to automate interactions with X. Any future automated publishing integration should use an officially supported method and comply with the current X Automation Rules:
+
+https://help.x.com/en/rules-and-policies/x-automation
+
+## Future Improvements
+
+Potential development directions include:
+
+- Integration with the official X API for compliant publishing.
+- Improved news relevance scoring.
+- Stronger article similarity detection.
+- Feed health monitoring.
+- Better error handling and retry mechanisms.
+- News category prioritization.
+- Content performance analytics.
+- Editorial performance feedback.
+
+## Developer
+
+**AI by MARS**
+
+GitHub: https://github.com/aiBYmars
